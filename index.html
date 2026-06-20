@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIDNIGHT LAB — AI + Space Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Plus+Jakarta+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- DESIGN SYSTEM & CSS VARIABLES --- */
+        :root {
+            --bg-space: #020208;
+            --bg-card: rgba(6, 6, 18, 0.45);
+            --border-glow: rgba(0, 242, 254, 0.12);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-cyan: #00f2fe;
+            --accent-purple: #7f00ff;
+            --font-display: 'Orbitron', sans-serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+            --neon-glow: 0 0 25px rgba(0, 242, 254, 0.35);
+        }
+
+        /* --- GLOBAL RESET --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-space);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- CINEMATIC BACKGROUND LAYER --- */
+        .space-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: radial-gradient(circle at 50% 30%, #0d1130 0%, #020208 80%);
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: transparent url('https://s3-us-west-2.amazonaws.com/s.cdpn.io/123163/stars.png') repeat;
+            opacity: 0.4;
+            animation: moveStars 180s linear infinite;
+        }
+
+        @keyframes moveStars {
+            from { background-position: 0 0; }
+            to { background-position: -10000px 5000px; }
+        }
+
+        /* --- REUSABLE MODULES --- */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        section {
+            padding: 10rem 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .glass-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glow);
+            border-radius: 24px;
+            padding: 3.5rem;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            transition: border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(0, 242, 254, 0.25);
+            box-shadow: 0 30px 60px rgba(0, 242, 254, 0.03);
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: 4px;
+            margin-bottom: 3.5rem;
+            text-transform: uppercase;
+            text-align: center;
+            background: linear-gradient(180deg, #fff 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-futuristic {
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            color: #fff;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            padding: 1.2rem 3rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            text-transform: uppercase;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: var(--neon-glow);
+        }
+
+        .btn-futuristic:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 35px rgba(0, 242, 254, 0.6);
+            opacity: 0.95;
+        }
+
+        /* --- GLOBAL NAVIGATION --- */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+            background: rgba(2, 2, 8, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.3rem;
+            letter-spacing: 4px;
+            background: linear-gradient(90deg, var(--accent-cyan), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- 1. HERO SECTION --- */
+        #hero {
+            text-align: center;
+            justify-content: center;
+            padding-top: 12rem;
+        }
+
+        .hero-badge {
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            display: inline-block;
+            padding: 0.6rem 1.8rem;
+            border: 1px solid rgba(0, 242, 254, 0.25);
+            border-radius: 50px;
+            background: rgba(0, 242, 254, 0.03);
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: 5.5rem;
+            font-weight: 800;
+            letter-spacing: 16px;
+            line-height: 1.1;
+            margin-bottom: 2rem;
+            text-indent: 16px; /* Balance trailing letter spacing alignment */
+            background: linear-gradient(180deg, #ffffff 40%, rgba(255,255,255,0.4) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            font-weight: 300;
+            color: var(--text-secondary);
+            margin-bottom: 4rem;
+            letter-spacing: 2px;
+        }
+
+        /* --- 2. AI POSTER SECTION --- */
+        .poster-container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .poster-frame {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+            line-height: 0;
+        }
+
+        .poster-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .poster-frame:hover .poster-img {
+            transform: scale(1.02);
+        }
+
+        .poster-caption {
+            margin-top: 2rem;
+            text-align: center;
+            font-family: var(--font-display);
+            color: var(--accent-cyan);
+            font-size: 1rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* --- 3. LYRIA MUSIC SECTION --- */
+        .player-card {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .track-info {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .track-title {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        .track-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .audio-wrapper {
+            background: rgba(2, 2, 8, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 100px;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        audio {
+            width: 100%;
+            height: 40px;
+            filter: invert(0.9) hue-rotate(180deg) brightness(1.2); /* Inverts standard player to modern cyber-dark style */
+        }
+
+        /* --- 4. CREATIVE STORY SECTION --- */
+        .story-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .story-text {
+            font-size: 1.35rem;
+            line-height: 2.1;
+            font-weight: 300;
+            color: #e2e8f0;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- 5. CREATOR PROFILE SECTION --- */
+        .profile-card {
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+        .avatar-container {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            margin: 0 auto 2.5rem;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            padding: 2px;
+            box-shadow: var(--neon-glow);
+        }
+
+        .avatar-content {
+            width: 100%;
+            height: 100%;
+            background: #060612;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .profile-name {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            letter-spacing: 2px;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .tags-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            justify-content: center;
+        }
+
+        .role-tag {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.6rem 1.4rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .role-tag:hover {
+            border-color: var(--accent-cyan);
+            color: #fff;
+            background: rgba(0, 242, 254, 0.04);
+        }
+
+        /* --- 6. FINAL FOOTER SECTION --- */
+        footer {
+            padding: 10rem 0 6rem;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            background: linear-gradient(to top, #04040c, transparent);
+        }
+
+        .final-statement {
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, var(--text-secondary), #fff, var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4rem;
+        }
+
+        .footer-credits {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.25);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* --- SCROLL ANIMATIONS ENGINE --- */
+        .reveal-node {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-node.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- RESPONSIVE ADAPTATIONS --- */
+        @media (max-width: 992px) {
+            .hero-title { font-size: 4rem; letter-spacing: 10px; }
+            section { padding: 8rem 0; }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.8rem; letter-spacing: 6px; text-indent: 6px; }
+            .hero-subtitle { font-size: 1.05rem; margin-bottom: 3rem; }
+            .section-title { font-size: 1.75rem; }
+            .glass-panel { padding: 2.2rem 1.5rem; }
+            .story-text { font-size: 1.15rem; line-height: 1.9; }
+            .profile-name { font-size: 1.6rem; }
+            .final-statement { font-size: 1.1rem; letter-spacing: 4px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="space-bg"></div>
+    <div class="stars"></div>
+
+    <header>
+        <div class="nav-container">
+            <div class="logo">MIDNIGHT LAB</div>
+        </div>
+    </header>
+
+    <section id="hero">
+        <div class="container">
+            <div class="hero-badge">Deep Space Intelligence</div>
+            <h1 class="hero-title">MIDNIGHT LAB</h1>
+            <p class="hero-subtitle">"Where Human Imagination Meets Artificial Intelligence"</p>
+            <a href="#poster" class="btn-futuristic">Initiate Exploration</a>
+        </div>
+    </section>
+
+    <section id="poster">
+        <div class="container reveal-node">
+            <h2 class="section-title">Research Visuals</h2>
+            <div class="poster-container">
+                <div class="glass-panel">
+                    <div class="poster-frame">
+                        <img src="midnight-poster.jpg" alt="AI Generated Space Research Vision" class="poster-img">
+                    </div>
+                    <p class="poster-caption">AI Generated Space Research Vision</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="music">
+        <div class="container reveal-node">
+            <h2 class="section-title">Acoustic Core</h2>
+            <div class="player-card">
+                <div class="glass-panel">
+                    <div class="track-info">
+                        <div class="track-title">Campus Memories – Future Dreams</div>
+                        <div class="track-subtitle">Gemini Lyria Engine Synthesis</div>
+                    </div>
+                    <div class="audio-wrapper">
+                        <audio controls>
+                            <source src="campus-anthem.mp3" type="audio/mpeg">
+                            Your interface does not support native audio deployment.
+                        </audio>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="story">
+        <div class="container reveal-node">
+            <h2 class="section-title">The Chronicle</h2>
+            <div class="story-container">
+                <div class="glass-panel">
+                    <p class="story-text">
+                        "When the world becomes silent, innovation begins. Midnight Lab is a journey where imagination meets Artificial Intelligence. Inspired by space mysteries and future technology, this project explores endless possibilities beyond Earth."
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="creator">
+        <div class="container reveal-node">
+            <h2 class="section-title">Lab Architect</h2>
+            <div class="profile-card">
+                <div class="glass-panel">
+                    <div class="avatar-container">
+                        <div class="avatar-content">KA</div>
+                    </div>
+                    <h3 class="profile-name">K. Aishwarya</h3>
+                    <div class="tags-wrapper">
+                        <span class="role-tag">AI Creative Explorer</span>
+                        <span class="role-tag">Concept & Design</span>
+                        <span class="role-tag">Website Creator</span>
+                        <span class="role-tag">AI Music Integration</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container reveal-node">
+            <div class="final-statement">One Vision. One Creator. Infinite Possibilities.</div>
+            <p class="footer-credits">&copy; 2026 MIDNIGHT LAB — Engineered for deep space exploration.</p>
+        </div>
+    </footer>
+
+    <script>
+        const revealElements = document.querySelectorAll(".reveal-node");
+        
+        function checkReveal() {
+            const triggerBottom = window.innerHeight * 0.85;
+            
+            revealElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                if (elementTop < triggerBottom) {
+                    element.classList.add("visible");
+                }
+            });
+        }
+
+        window.addEventListener("scroll", checkReveal);
+        // Initial execution to verify above-the-fold nodes
+        checkReveal();
+    </script>
+</body>
+</html>
